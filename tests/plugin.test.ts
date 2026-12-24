@@ -141,7 +141,7 @@ describe('Extreme Router - Plugin System', () => {
       syntax: 'testSyntax',
       handler: 'notAFunction' as unknown as () => void,
     });
-    expect(() => testExtreme.use(plugin as any)).toThrowErrorMatchingSnapshot();
+    expect(() => testExtreme.use(plugin as any)).toThrow('Plugin handler is not a function: string');
   });
   it('should throw error if plugin handler acts unexpectedly', () => {
     const plugin = () => ({

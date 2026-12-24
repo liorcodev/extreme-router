@@ -106,4 +106,39 @@ describe('Extreme Router - inspect() API', () => {
       store: storeFiles,
     });
   });
+
+  it('should ignore inherited entries in the static route cache', () => {
+    Object.setPrototypeOf(router.getStaticPathCache(), {
+      '/inherited': storeFactory(),
+    });
+
+    expect(router.inspect()).toEqual([]);
+  });
+
+  it('should ignore inherited static tree children', () => {
+    const inheritedNode = {
+      staticChildren: {},
+      dynamicChildren: [],
+      store: storeFactory(),
+      registeredPath: '/inherited',
+    };
+    Object.setPrototypeOf(router.getRoot().staticChildren, {
+      inherited: inheritedNode,
+    });
+
+    expect(router.inspect()).toEqual([]);
+  });
+
+  it('should list a duplicated dynamic path only once', () => {
+    router.register('/users/:id');
+    const dynamicChildren = router.getRoot().staticChildren.users?.dynamicChildren;
+    const dynamicNode = dynamicChildren?.[0];
+    if (!dynamicChildren || !dynamicNode) {
+      throw new Error('Expected a registered dynamic route');
+    }
+
+    dynamicChildren.push({ ...dynamicNode });
+
+    expect(router.inspect().map((route) => route.path)).toEqual(['/users/:id']);
+  });
 });

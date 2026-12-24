@@ -22,7 +22,7 @@ describe('Extreme Router - Init', () => {
     expect(defaultExtreme.getOptions().storeFactory()).toMatchObject(defaultExtreme.getDefaultOptions().storeFactory());
   });
   it('should throw an error if storeFactory is not a function', () => {
-    expect(() => new TestExtreme({ storeFactory: 'not a function' as any })).toThrowError();
+    expect(() => new TestExtreme({ storeFactory: 'not a function' as any })).toThrow('Store is not a function: string');
   });
   it('should throw an error if storeFactory throws a non-Error value', () => {
     expect(
@@ -32,7 +32,7 @@ describe('Extreme Router - Init', () => {
             throw 'a string error';
           },
         }),
-    ).toThrowErrorMatchingSnapshot();
+    ).toThrow('Store unexpected error: a string error');
   });
   it('should throw an error if storeFactory throws a Error value', () => {
     expect(
@@ -42,17 +42,21 @@ describe('Extreme Router - Init', () => {
             throw new Error('Unexpected error');
           },
         }),
-    ).toThrowErrorMatchingSnapshot();
+    ).toThrow('Store unexpected error: Unexpected error');
   });
   it('should throw an error if storeFactory does not return an object', () => {
-    expect(() => new TestExtreme({ storeFactory: () => 'not an object' as any })).toThrowErrorMatchingSnapshot();
+    expect(() => new TestExtreme({ storeFactory: () => 'not an object' as any })).toThrowError(
+      'Store does not return an object: string',
+    );
   });
   it('should create a default plugins array if plugins are not provided', () => {
     const defaultExtreme = new TestExtreme();
     expect(defaultExtreme.getOptions().plugins).toEqual([]);
   });
   it('should throw an error if plugins is not an array', () => {
-    expect(() => new TestExtreme({ plugins: 'not an array' as any })).toThrowErrorMatchingSnapshot();
+    expect(() => new TestExtreme({ plugins: 'not an array' as any })).toThrow(
+      'Plugins option must be an array, got: string',
+    );
   });
   it('should set plugins option correctly', () => {
     const newTestExtreme = new TestExtreme({

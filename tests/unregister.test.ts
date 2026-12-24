@@ -157,6 +157,45 @@ describe('Extreme Router - UnRegister() API', () => {
     expect(testExtreme.unregister('/:param2')).toBe(false);
     expect(testExtreme.inspect().length).toBe(1);
   });
+  it('should return false when a static segment beneath a dynamic route is missing', () => {
+    testExtreme.register('/:param/registered');
+
+    expect(testExtreme.unregister('/:param/missing')).toBe(false);
+    expect(testExtreme.inspect()).toHaveLength(1);
+  });
+  it('should preserve a child route when unregistering a dynamic route with a static prefix', () => {
+    testExtreme.register('/static/:param');
+    testExtreme.register('/static/:param/child');
+
+    expect(testExtreme.unregister('/static/:param')).toBe(true);
+    expect(testExtreme.inspect().map((route) => route.path)).toEqual(['/static/:param/child']);
+  });
+  it('should return false for dynamic paths when no plugins are configured', () => {
+    const routerWithoutPlugins = new TestExtreme<TestStore>({ storeFactory: () => testStore });
+
+    expect(routerWithoutPlugins.unregister('/:param')).toBe(false);
+  });
+  it('should return false when no dynamic children exist', () => {
+    expect(testExtreme.unregister('/:param')).toBe(false);
+  });
+  it('should unregister a dynamic route while preserving its child route', () => {
+    testExtreme.register('/:param');
+    testExtreme.register('/:param/child');
+
+    expect(testExtreme.unregister('/:param')).toBe(true);
+    expect(testExtreme.inspect().map((route) => route.path)).toEqual(['/:param/child']);
+  });
+  it('should return false when a static-prefixed dynamic route has no store', () => {
+    testExtreme.register('/static/:param');
+    testExtreme.register('/static/:param/child');
+    const dynamicNode = testExtreme.getRoot().staticChildren.static?.dynamicChildren?.[0];
+    if (!dynamicNode) {
+      throw new Error('Expected a registered dynamic route');
+    }
+    dynamicNode.store = undefined;
+
+    expect(testExtreme.unregister('/static/:param')).toBe(false);
+  });
   it('should return false if no store is registered', () => {
     testExtreme.register('/:id');
     const root = testExtreme.getRoot();

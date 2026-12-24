@@ -23,10 +23,10 @@ export default class Extreme<T extends Store = Store> {
    * @param {() => T} [options.storeFactory=() => Object.create(null)] A function that returns a new store object for each registered route.
    */
   constructor(options: Partial<Options<T>> = {}) {
+    this.errorTypes = this.createErrorTypes();
     this.options = this.validateOptions(options);
     this.staticPathCache = Object.create(null);
     this.root = this.createNode();
-    this.errorTypes = this.createErrorTypes();
     this.plugins = [];
     if (this.options.plugins.length > 0) {
       this.loadPlugins(this.options.plugins);
@@ -532,7 +532,7 @@ export default class Extreme<T extends Store = Store> {
     }
     // Check if the pluginConfig has a handler
     if (typeof pluginConfig.handler !== 'function') {
-      this.throwError(ErrorTypes.PluginIsNotFunction, typeof pluginConfig.handler);
+      this.throwError(ErrorTypes.PluginHandlerIsNotFunction, typeof pluginConfig.handler);
     }
 
     let pluginMeta: PluginMeta | undefined | null;
