@@ -157,7 +157,7 @@ async function runMemoryTest() {
     // Need at least one sample (initial)
     const startHeap = memorySamples[0].heapUsed;
     let stableEndHeap;
-    let analysisNote = '';
+    let analysisNote;
     const peakHeap = Math.max(...memorySamples.map((s) => s.heapUsed));
 
     // Samples taken periodically *during* the test (excluding initial and final explicit samples)
