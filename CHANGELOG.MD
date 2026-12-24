@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.3.1]
 
+### Changed
+- Update development dependencies, including major upgrades to ESLint 10, Vitest 5 and tsup 9.
+
 ### Fixed
 - Fix the `no-useless-assignment` lint error in `benchmark/match.memory.js` by removing the unused initial assignment to `analysisNote`.
 - Initialize error messages before validating constructor options and report invalid plugin handlers with the correct error.
